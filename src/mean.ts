@@ -91,8 +91,12 @@ function orders(k: number): number[][] {
   return out;
 }
 
-/** The drawing's lines in the order, direction and start closest to `to`. */
-export function lineUp(lines: Line[], to: Line[]): Line[] {
+/**
+ * The drawing's lines in the order, direction and start closest to `to`, each
+ * paired point by point with `to`'s. `asDrawn`: order and direction only, the
+ * lines kept as drawn (no new start, no pairing).
+ */
+export function lineUp(lines: Line[], to: Line[], asDrawn = false): Line[] {
   const k = lines.length;
   // best[i][j]: drawing line j read the way closest to average line i.
   const best = to.map((target) => {
@@ -100,7 +104,7 @@ export function lineUp(lines: Line[], to: Line[]): Line[] {
     return lines.map((line) => {
       let pick = line;
       let least = Infinity;
-      for (const reading of readings(line, closed && isClosed(line))) {
+      for (const reading of readings(line, !asDrawn && closed && isClosed(line))) {
         const g = gap(reading, target);
         if (g < least) [pick, least] = [reading, g];
       }
@@ -114,7 +118,7 @@ export function lineUp(lines: Line[], to: Line[]): Line[] {
       const cost = o.reduce((sum, j, i) => sum + best[i][j].cost, 0);
       if (cost < least) [order, least] = [o, cost];
     }
-    return order.map((j, i) => warp(best[i][j].line, to[i]));
+    return order.map((j, i) => (asDrawn ? best[i][j].line : warp(best[i][j].line, to[i])));
   }
   // Many lines (a # drawn in short strokes): each takes the closest one left.
   const left = new Set(lines.map((_, j) => j));
@@ -122,7 +126,7 @@ export function lineUp(lines: Line[], to: Line[]): Line[] {
     let pick = -1;
     for (const j of left) if (pick < 0 || best[i][j].cost < best[i][pick].cost) pick = j;
     left.delete(pick);
-    return warp(best[i][pick].line, to[i]);
+    return asDrawn ? best[i][pick].line : warp(best[i][pick].line, to[i]);
   });
 }
 
@@ -217,7 +221,8 @@ export function addDrawing(groups: Groups, lines: Line[], seed?: Line[]): void {
     mergeNear(groups, key);
     return;
   }
-  const first = !keys.length && seed?.length === drawn.length ? lineUp(drawn, seed.map((line) => resample(line))) : drawn;
+  // Only the order and direction come from the good drawing: reshaped onto it, an odd hand would start the sum looking like the crowd's.
+  const first = !keys.length && seed?.length === drawn.length ? lineUp(drawn, seed.map((line) => resample(line)), true) : drawn;
   let key = String(drawn.length);
   for (let i = 1; key in groups; i++) key = `${drawn.length}.${i}`;
   groups[key] = { n: 1, sum: first.map((line) => line.map(([x, y]) => [tenth(x), tenth(y)])) };
