@@ -12,7 +12,9 @@
  * lined up with each other, and neither can drawings that build the letter
  * from different parts (a Y as a V and a stem, or as an arm and a long line),
  * so each way of building it keeps its own sum, and the letter shows the one
- * most people drew.
+ * most people drew. A drawing that stays far from every sum once lined up (a
+ * two-storey a among one-storey ones, a d begun at the top of its stem) was
+ * drawn another way too, and starts its own sum.
  *
  * Pure functions with no imports.
  * Points are in drawing-box units.
@@ -25,7 +27,9 @@ const BAND = 18; // how many points ahead or behind a point may pair with the cr
 const DOT = 12; // an average line shorter than this is a dot
 const CLOSED = 0.15; // a line whose ends are this close, as a share of its length, is closed (an o)
 const SPLIT = 0.3; // a line whose share of the ink differs by this much from the sum's matching line is another part of the letter
-const FORMS = 3; // the most ways of building a letter kept apart, per number of lines
+const FORMS = 5; // the most ways of building a letter kept apart, per number of lines
+const FAR = 34; // a drawing this far from a sum once lined up (mean paired-point distance, box units) was drawn another way: a two-storey a, a d begun at the top of its stem
+const MERGE = 28; // two sums whose averages come this close are one way of drawing after all
 
 type Line = number[][];
 
@@ -189,31 +193,56 @@ function unlike(a: Line[], b: Line[]): number {
  * with a V and the average folds. Such drawings share their ink differently
  * between their lines, where a bigger or slanted letter built the same way
  * does not. So a drawing joins the closest sum whose lines share the ink like
- * its own, within `SPLIT`; with none, it starts its own sum, up to `FORMS` per
- * number of lines, past which it joins the closest.
+ * its own, within `SPLIT`, and stays within `FAR` of it; with none, it starts
+ * its own sum, up to `FORMS` per number of lines, past which it joins the
+ * closest. Early on a sum is only a drawing or two, so two ordinary hands can
+ * start apart: once their averages come within `MERGE`, the two sums become one.
  */
 export function addDrawing(groups: Groups, lines: Line[], seed?: Line[]): void {
   const drawn = lines.filter((line) => line.length).map((line) => resample(line));
   if (!drawn.length) return;
   const keys = Object.keys(groups).filter((key) => linesOf(key) === drawn.length);
-  let best: { group: Group; lined: Line[]; far: number; alike: boolean } | null = null;
+  let best: { key: string; group: Group; lined: Line[]; far: number; alike: boolean } | null = null;
   for (const key of keys) {
     const group = groups[key];
-    const mean = group.sum.map((line) => line.map(([x, y]) => [x / group.n, y / group.n]));
+    const mean = meanOf(group);
     const lined = lineUp(drawn, mean);
     const far = apart(lined, mean);
-    const alike = unlike(lined, mean) <= SPLIT;
-    if (!best || (alike && !best.alike) || (alike === best.alike && far < best.far)) best = { group, lined, far, alike };
+    const alike = unlike(lined, mean) <= SPLIT && far <= FAR;
+    if (!best || (alike && !best.alike) || (alike === best.alike && far < best.far)) best = { key, group, lined, far, alike };
   }
   if (best && (best.alike || keys.length >= FORMS)) {
-    const { group, lined } = best;
-    group.sum = group.sum.map((line, i) => line.map(([x, y], j) => [tenth(x + lined[i][j][0]), tenth(y + lined[i][j][1])]));
-    group.n++;
+    const { key, group, lined } = best;
+    add(group, lined, 1);
+    mergeNear(groups, key);
     return;
   }
   const first = !keys.length && seed?.length === drawn.length ? lineUp(drawn, seed.map((line) => resample(line))) : drawn;
-  const key = keys.length ? `${drawn.length}.${keys.length}` : String(drawn.length);
+  let key = String(drawn.length);
+  for (let i = 1; key in groups; i++) key = `${drawn.length}.${i}`;
   groups[key] = { n: 1, sum: first.map((line) => line.map(([x, y]) => [tenth(x), tenth(y)])) };
+}
+
+const meanOf = (group: Group): Line[] => group.sum.map((line) => line.map(([x, y]) => [x / group.n, y / group.n]));
+
+/** Adds `count` drawings whose lined-up mean is `lines` to the sum. */
+function add(group: Group, lines: Line[], count: number): void {
+  group.sum = group.sum.map((line, i) => line.map(([x, y], j) => [tenth(x + lines[i][j][0] * count), tenth(y + lines[i][j][1] * count)]));
+  group.n += count;
+}
+
+/** Joins the sum at `key` with any other sum of as many lines whose average has come within `MERGE` of its own: the smaller goes into the bigger. */
+function mergeNear(groups: Groups, key: string): void {
+  for (const other of Object.keys(groups)) {
+    if (other === key || linesOf(other) !== linesOf(key)) continue;
+    const [big, small] = groups[key].n >= groups[other].n ? [key, other] : [other, key];
+    const to = meanOf(groups[big]);
+    const lined = lineUp(meanOf(groups[small]), to);
+    if (apart(lined, to) > MERGE || unlike(lined, to) > SPLIT) continue;
+    add(groups[big], lined, groups[small].n);
+    delete groups[small];
+    return mergeNear(groups, big);
+  }
 }
 
 /** The average of the way of building the letter most people drew (fewer lines on a tie). A short line is a dot. */

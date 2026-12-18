@@ -100,3 +100,26 @@ test("the same letter drawn bigger joins the same sum", () => {
   addDrawing(groups, [[[140, 100], [140, 258]], [[100, 150], [180, 150]]]);
   assert.deepEqual(Object.keys(groups), ["2"]);
 });
+
+test("a two-storey a drawn in one line keeps apart from the one-storey a's, and the letter shows the crowd's", () => {
+  // One line each: a ring then the stem, against a hook over the top, the stem, and the lower bowl.
+  const oneStorey = (dx) => [[...ring(160 + dx, 202, 50, -Math.PI / 4).reverse(), [210 + dx, 146], [210 + dx, 258]]];
+  const twoStorey = [[[130, 160], [170, 140], [210, 170], [210, 258], [210, 205], [150, 210], [135, 240], [160, 258], [210, 240]]];
+  const groups = {};
+  for (const dx of [0, 4, -4]) addDrawing(groups, oneStorey(dx));
+  for (let i = 0; i < 2; i++) addDrawing(groups, twoStorey);
+  assert.deepEqual(Object.values(groups).map((g) => g.n).sort(), [2, 3]);
+  const [a] = meanLetter(groups);
+  assert.ok(a.some(([x, y]) => Math.abs(Math.hypot(x - 160, y - 202) - 50) < 4 && x < 120)); // the ring's left side, which no two-storey a has
+});
+
+test("two sums that start apart become one once their averages come close", () => {
+  const stem = (x) => [line(x, 146, x, 258)];
+  const groups = {};
+  for (const x of [100, 140]) addDrawing(groups, stem(x)); // 40 apart: two sums
+  assert.equal(Object.keys(groups).length, 2);
+  for (const x of [120, 130]) addDrawing(groups, stem(x)); // their averages close in: 110 and 135
+  assert.deepEqual(Object.values(groups).map((g) => g.n), [4]);
+  const [mean] = meanLetter(groups);
+  assert.ok(mean.every(([x]) => Math.abs(x - 122.5) < 0.5));
+});
