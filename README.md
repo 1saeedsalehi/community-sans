@@ -17,9 +17,13 @@ The font comes out on 1 January 2027 under the SIL Open Font License, as a relea
 
 People draw some letters with a different number of lines: a t in one line or two. Those can't be lined up with each other, so the letter follows the way most people drew it. The other drawings still count, and they take over if their way becomes the most common.
 
+![Each letter, one person's drawing after another](images/crowd.svg)
+
+The 24 latest drawings of each letter, one after another.
+
 ![Every drawing of each letter, stacked](images/crowd.png)
 
-The 24 latest drawings of each letter, stacked.
+The same drawings, stacked.
 
 ## Try your own averaging
 
