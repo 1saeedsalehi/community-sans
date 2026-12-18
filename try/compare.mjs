@@ -11,9 +11,9 @@ import { toCurve } from "../src/paths.ts";
 import { GLYPHS, validateStrokes } from "../src/drawing.ts";
 const cache = new URL("drawings.json", import.meta.url);
 
-let letters;
-if (existsSync(cache)) letters = JSON.parse(readFileSync(cache, "utf8"));
-else {
+// A cache from before a glyph was added lacks it: fetch everything again.
+let letters = existsSync(cache) ? JSON.parse(readFileSync(cache, "utf8")) : null;
+if (!letters || GLYPHS.some((glyph) => !letters[glyph])) {
   letters = {};
   for (const glyph of GLYPHS) {
     const res = await fetch(`https://clementrog.com/api/font/letter?l=${encodeURIComponent(glyph)}`);
