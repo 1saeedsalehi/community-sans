@@ -40,6 +40,9 @@ heights("i", 104, BASELINE);
 heights("j", 104, 304);
 heights("gpqy", X_LINE, 304);
 heights("0123456789!?&#", DIGIT_TOP, BASELINE);
+heights("ABCDEFGHIJKLMNOPRSTUVWXYZ", DIGIT_TOP, BASELINE);
+// A Q's tail often runs below the baseline: standing on it, the bowl would float.
+heights("Q", DIGIT_TOP, 272);
 heights("()", 92, 286);
 heights("@", DIGIT_TOP, 280);
 heights(":", 160, BASELINE);
@@ -55,7 +58,7 @@ const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {
 };
 
 /** Glyphs with a line that may close on itself: a small gap there is closed. An e or a c is never closed. */
-const RINGS = new Set("abdgopq0689");
+const RINGS = new Set("abdgopq0689BDOPQR");
 
 const bounds = (lines: Line[]) => {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];

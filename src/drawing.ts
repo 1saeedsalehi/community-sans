@@ -6,11 +6,12 @@
  * inside these limits. Check your own drawings with it before you average them.
  */
 
-/** The 50 glyphs people draw. */
+/** The 76 glyphs people draw. The capitals came last, so they stay last: the site's tokens name a glyph by its place in this list. */
 export const GLYPHS = [
   ..."abcdefghijklmnopqrstuvwxyz",
   ..."0123456789",
   ...".,'!?-&():;\"@#",
+  ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 ];
 
 /** The drawing box: 346 × 400 units, y down. The edge ticks mark the x-height line and the baseline. */
@@ -28,7 +29,7 @@ export const LIMITS = {
 /** One stroke: the points of one finger or pen line, as [x, y, ms since the first point]. */
 export type Stroke = [number, number, number][];
 
-const MARKS = new Set(GLYPHS.slice(36));
+const MARKS = new Set(".,'!?-&():;\"@#");
 
 /** The strokes, rounded to 0.1 unit and 1 ms, or the reason they are refused. */
 export function validateStrokes(input: unknown, letter: string): Stroke[] | string {

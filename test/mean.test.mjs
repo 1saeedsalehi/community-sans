@@ -71,3 +71,13 @@ test("a drawing the site would refuse is refused here too", async () => {
   assert.equal(validateStrokes([[[1e12, 100, 0], [100, 200, 50]]], "l"), "Point outside the box.");
   assert.equal(validateStrokes([[[Infinity, 100, 0]]], "."), "Bad point.");
 });
+
+test("a capital stands on the baseline at the digits' height, and needs ink like any letter", async () => {
+  const { GLYPHS, validateStrokes } = await import("../src/drawing.ts");
+  const { fit } = await import("../src/shape.ts");
+  assert.equal(GLYPHS.length, 76);
+  assert.equal(GLYPHS.slice(50).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  const ys = fit("H", [line(150, 150, 150, 200), line(190, 150, 190, 200), line(150, 175, 190, 175)]).flat().map(([, y]) => y);
+  assert.deepEqual([Math.min(...ys), Math.max(...ys)], [108, 258]);
+  assert.equal(validateStrokes([[[173, 250, 0]]], "A"), "Too little ink.");
+});

@@ -1,6 +1,6 @@
 // Try an averaging idea on real drawings: `node try/compare.mjs`, then open try/out.html.
 //
-// It fetches the 24 latest drawings of each of the 50 letters from the live
+// It fetches the 24 latest drawings of each letter from the live
 // site once (kept in try/drawings.json; delete it to fetch again), averages
 // them with this checkout's src/mean.ts, and shows your letters next to the
 // live ones. Change src/mean.ts, run it again, compare.
