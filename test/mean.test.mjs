@@ -123,3 +123,16 @@ test("two sums that start apart become one once their averages come close", () =
   const [mean] = meanLetter(groups);
   assert.ok(mean.every(([x]) => Math.abs(x - 122.5) < 0.5));
 });
+
+test("a Y's two ways stay apart even once their averages blur toward each other", () => {
+  const armAndLine = [[[120, 108], [173, 186]], [[226, 108], [173, 186], [173, 258]]];
+  const vAndStem = [[[120, 108], [173, 186], [226, 108]], [[173, 186], [173, 258]]];
+  const arm = armAndLine.map((l) => resample(l));
+  const v = lineUp(vAndStem.map((l) => resample(l)), arm);
+  // Ten of each, the V's average blurred 30% toward the arm's: close in place (12 units), still sharing the ink another way.
+  const blurred = arm.map((l, i) => l.map(([x, y], j) => [x * 0.3 + v[i][j][0] * 0.7, y * 0.3 + v[i][j][1] * 0.7]));
+  const times = (lines, n) => lines.map((l) => l.map(([x, y]) => [x * n, y * n]));
+  const groups = { 2: { n: 10, sum: times(arm, 10) }, "2.1": { n: 10, sum: times(blurred, 10) } };
+  addDrawing(groups, armAndLine);
+  assert.deepEqual(Object.values(groups).map((g) => g.n).sort((a, b) => a - b), [10, 11]);
+});

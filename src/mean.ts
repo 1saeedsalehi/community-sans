@@ -29,7 +29,7 @@ const CLOSED = 0.15; // a line whose ends are this close, as a share of its leng
 const SPLIT = 0.3; // a line whose share of the ink differs by this much from the sum's matching line is another part of the letter
 const FORMS = 5; // the most ways of building a letter kept apart, per number of lines
 const FAR = 34; // a drawing this far from a sum once lined up (mean paired-point distance, box units) was drawn another way: a two-storey a, a d begun at the top of its stem
-const MERGE = 28; // two sums whose averages come this close are one way of drawing after all
+const MERGE = 28; // two sums whose averages come this close, sharing their ink alike (within half of `SPLIT`), are one way of drawing after all
 
 type Line = number[][];
 
@@ -236,14 +236,15 @@ function add(group: Group, lines: Line[], count: number): void {
   group.n += count;
 }
 
-/** Joins the sum at `key` with any other sum of as many lines whose average has come within `MERGE` of its own: the smaller goes into the bigger. */
+/** Joins the sum at `key` with any other sum of as many lines whose average has come within `MERGE` of its own and shares its ink alike: the smaller goes into the bigger. */
 function mergeNear(groups: Groups, key: string): void {
   for (const other of Object.keys(groups)) {
     if (other === key || linesOf(other) !== linesOf(key)) continue;
     const [big, small] = groups[key].n >= groups[other].n ? [key, other] : [other, key];
     const to = meanOf(groups[big]);
     const lined = lineUp(meanOf(groups[small]), to);
-    if (apart(lined, to) > MERGE || unlike(lined, to) > SPLIT) continue;
+    // Half of `SPLIT`: a Y as a V and a stem and a Y as an arm and a long line blur toward each other as they grow, and must stay apart.
+    if (apart(lined, to) > MERGE || unlike(lined, to) > SPLIT / 2) continue;
     add(groups[big], lined, groups[small].n);
     delete groups[small];
     return mergeNear(groups, big);
