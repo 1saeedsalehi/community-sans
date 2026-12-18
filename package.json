@@ -1,0 +1,11 @@
+{
+  "name": "community-sans",
+  "private": true,
+  "type": "module",
+  "description": "A free typeface, drawn by everyone who joins.",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test test/",
+    "try": "node try/compare.mjs"
+  }
+}

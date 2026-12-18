@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { addDrawing, lineUp, meanLetter, resample } from "../src/mean.ts";
+
+const line = (x0, y0, x1, y1) => [[x0, y0], [x1, y1]];
+const ring = (cx, cy, r, start = 0, n = 60) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = start + (i / n) * 2 * Math.PI;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+const near = (a, b, within = 1) => a.every((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) <= within);
+
+test("a drawing made in another order and direction lines up with the crowd's", () => {
+  const t = [line(150, 100, 150, 258), line(120, 150, 200, 150)];
+  const drawn = [line(200, 150, 120, 150), line(150, 258, 150, 100)].map((l) => resample(l));
+  const lined = lineUp(drawn, t.map((l) => resample(l)));
+  assert.ok(near(lined[0], resample(t[0])));
+  assert.ok(near(lined[1], resample(t[1])));
+});
+
+test("an o started anywhere averages to an o, not a smaller one", () => {
+  const groups = {};
+  for (const start of [0, 1.5, 3, 4.5]) addDrawing(groups, [ring(173, 202, 56, start)]);
+  const [o] = meanLetter(groups);
+  for (const [x, y] of o) assert.ok(Math.abs(Math.hypot(x - 173, y - 202) - 56) < 3);
+});
+
+test("the average is the mean of the drawings, point by point", () => {
+  const groups = {};
+  addDrawing(groups, [line(140, 146, 140, 258)]);
+  addDrawing(groups, [line(160, 146, 160, 258)]);
+  const [mean] = meanLetter(groups);
+  assert.ok(mean.every(([x]) => Math.abs(x - 150) < 0.2));
+});
+
+test("the letter shows the number of lines most people drew, and a short line is a dot", () => {
+  const groups = {};
+  addDrawing(groups, [line(170, 104, 172, 106), line(170, 160, 170, 258)]);
+  addDrawing(groups, [line(171, 105, 172, 105), line(172, 160, 172, 258)]);
+  addDrawing(groups, [line(170, 120, 170, 258)]);
+  const lines = meanLetter(groups);
+  assert.equal(lines.length, 2);
+  assert.equal(lines.filter((l) => l.length === 1).length, 1);
+});
+
+test("a hand that starts with a little lead-in still pairs with the crowd's points", () => {
+  // Cut by share of length, the lead-in would shift every point along and round the corner off (6.7 units); paired, it stays.
+  const corner = [[100, 100], [100, 250], [250, 250]];
+  const leadIn = [[60, 100], ...corner];
+  const groups = {};
+  addDrawing(groups, [corner]);
+  addDrawing(groups, [leadIn]);
+  const [mean] = meanLetter(groups);
+  assert.ok(Math.min(...mean.map(([x, y]) => Math.hypot(x - 100, y - 250))) < 2);
+});
+
+test("an odd first drawing is lined up with the good one, not the other way round", () => {
+  const seed = [[[150, 100], [150, 258]], [[120, 150], [200, 150]]];
+  const groups = {};
+  addDrawing(groups, [[[200, 150], [120, 150]], [[150, 258], [150, 100]]], seed);
+  addDrawing(groups, seed);
+  const [stem, bar] = meanLetter(groups);
+  assert.ok(Math.abs(stem[0][0] - 150) < 1 && Math.abs(bar[0][1] - 150) < 1);
+});
