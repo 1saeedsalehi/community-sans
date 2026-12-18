@@ -62,3 +62,12 @@ test("an odd first drawing is lined up with the good one, not the other way roun
   const [stem, bar] = meanLetter(groups);
   assert.ok(Math.abs(stem[0][0] - 150) < 1 && Math.abs(bar[0][1] - 150) < 1);
 });
+
+test("a drawing the site would refuse is refused here too", async () => {
+  const { validateStrokes, LIMITS } = await import("../src/drawing.ts");
+  const ok = [[[100, 100, 0], [100, 200, 50]]];
+  assert.ok(Array.isArray(validateStrokes(ok, "l")));
+  assert.equal(validateStrokes(Array.from({ length: LIMITS.strokes + 1 }, () => ok[0]), "l"), "Too many lines.");
+  assert.equal(validateStrokes([[[1e12, 100, 0], [100, 200, 50]]], "l"), "Point outside the box.");
+  assert.equal(validateStrokes([[[Infinity, 100, 0]]], "."), "Bad point.");
+});

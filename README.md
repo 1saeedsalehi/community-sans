@@ -10,7 +10,7 @@ The font comes out on 1 January 2027 under the SIL Open Font License, as a relea
 
 ## How a letter is made
 
-1. You draw one glyph in a box, with a finger or a pen. The drawing is stored as you made it and never changed.
+1. You draw one glyph in a box, with a finger or a pen. `validateStrokes` in [src/drawing.ts](src/drawing.ts) refuses what no drawing holds (more than 12 lines or 2,000 points, a point outside the box). The drawing is stored as you made it and never changed.
 2. `fit` in [src/shape.ts](src/shape.ts) scales it evenly and sets it on the lines, like every other letter.
 3. [src/field.ts](src/field.ts) turns it into a distance grid and compares it with the crowd's. A drawing far from everyone else (a scribble, the wrong letter) stays out of the average.
 4. [src/mean.ts](src/mean.ts) makes the letter, point by point. Each drawing's lines are cut into 96 points, lined up with the crowd's (same order, same direction, same start on an o), each point paired with the crowd's matching point, and averaged. Nothing smooths the result, so it keeps the crowd's wobble.
@@ -30,7 +30,7 @@ npm run try    # writes try/out.html: the live letters next to yours
 npm test
 ```
 
-`try` fetches the 24 latest drawings of each letter from the site (the same ones the page shows), averages them with this checkout's `src/mean.ts` and writes a page with the live letter and yours side by side. Change `src/mean.ts`, run it again, compare.
+`try` fetches the 24 latest drawings of each letter from the site (the same ones the page shows), averages them with this checkout's `src/mean.ts` and writes a page with the live letter and yours side by side. Change `src/mean.ts`, run it again, compare. If you average your own drawings, check them with `validateStrokes` first, as the site does: the averaging trusts what it is given.
 
 ## Ideas welcome
 

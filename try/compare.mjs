@@ -8,8 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { addDrawing, meanLetter } from "../src/mean.ts";
 import { fit } from "../src/shape.ts";
 import { toCurve } from "../src/paths.ts";
-
-const GLYPHS = [..."abcdefghijklmnopqrstuvwxyz0123456789.,'!?-&():;\"@#"];
+import { GLYPHS, validateStrokes } from "../src/drawing.ts";
 const cache = new URL("drawings.json", import.meta.url);
 
 let letters;
@@ -28,7 +27,12 @@ else {
 /** Your average of one letter: change src/mean.ts (or this function) and run again. */
 function average(glyph, drawings) {
   const groups = {};
-  for (const strokes of drawings) addDrawing(groups, fit(glyph, strokes.map((s) => s.map(([x, y]) => [x, y]))));
+  for (const drawing of drawings) {
+    // The page's samples carry no times: give every point 0 ms, then check them as the site does.
+    const strokes = validateStrokes(drawing.map((s) => s.map(([x, y]) => [x, y, 0])), glyph);
+    if (typeof strokes === "string") continue;
+    addDrawing(groups, fit(glyph, strokes.map((s) => s.map(([x, y]) => [x, y]))));
+  }
   return fit(glyph, meanLetter(groups));
 }
 
