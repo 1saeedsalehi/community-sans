@@ -2,7 +2,7 @@
 
 A free typeface, drawn by everyone who joins.
 
-![The 50 letters of Community Sans](images/letters.png)
+![The 76 letters of Community Sans, capitals included](images/letters.png)
 
 Draw a letter on your phone at [clementrog.com/font](https://clementrog.com/font). Each letter of the font is the average of everyone's drawings of it, so the font changes a little with every new drawing.
 
