@@ -81,3 +81,22 @@ test("a capital stands on the baseline at the digits' height, and needs ink like
   assert.deepEqual([Math.min(...ys), Math.max(...ys)], [108, 258]);
   assert.equal(validateStrokes([[[173, 250, 0]]], "A"), "Too little ink.");
 });
+
+test("a Y built as a V and a stem keeps apart from one built as an arm and a long line", () => {
+  const armAndLine = [[[120, 108], [173, 186]], [[226, 108], [173, 186], [173, 258]]];
+  const vAndStem = [[[120, 108], [173, 186], [226, 108]], [[173, 186], [173, 258]]];
+  const groups = {};
+  for (let i = 0; i < 3; i++) addDrawing(groups, armAndLine);
+  for (let i = 0; i < 2; i++) addDrawing(groups, vAndStem);
+  assert.deepEqual(Object.values(groups).map((g) => g.n).sort(), [2, 3]);
+  // The shown Y keeps both arms: its lines reach both top corners.
+  const tops = meanLetter(groups).flat().filter(([, y]) => y < 120).map(([x]) => x);
+  assert.ok(tops.some((x) => x < 130) && tops.some((x) => x > 216));
+});
+
+test("the same letter drawn bigger joins the same sum", () => {
+  const groups = {};
+  addDrawing(groups, [[[150, 146], [150, 258]], [[130, 170], [170, 170]]]);
+  addDrawing(groups, [[[140, 100], [140, 258]], [[100, 150], [180, 150]]]);
+  assert.deepEqual(Object.keys(groups), ["2"]);
+});

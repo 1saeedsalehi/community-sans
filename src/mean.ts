@@ -9,8 +9,10 @@
  * so that an odd first hand can't set the order for everyone after. The average is the sum divided by the count:
  * everyone counts the same, and nothing smooths it afterwards, so it keeps the
  * crowd's wobble. Drawings made with a different number of lines can't be
- * lined up with each other, so each number of lines keeps its own sum, and the
- * letter shows the one most people drew.
+ * lined up with each other, and neither can drawings that build the letter
+ * from different parts (a Y as a V and a stem, or as an arm and a long line),
+ * so each way of building it keeps its own sum, and the letter shows the one
+ * most people drew.
  *
  * Pure functions with no imports.
  * Points are in drawing-box units.
@@ -22,12 +24,14 @@ export const POINTS = 96;
 const BAND = 18; // how many points ahead or behind a point may pair with the crowd's
 const DOT = 12; // an average line shorter than this is a dot
 const CLOSED = 0.15; // a line whose ends are this close, as a share of its length, is closed (an o)
+const SPLIT = 0.3; // a line whose share of the ink differs by this much from the sum's matching line is another part of the letter
+const FORMS = 3; // the most ways of building a letter kept apart, per number of lines
 
 type Line = number[][];
 
-/** The sum of the drawings made with one number of lines. */
+/** The sum of the drawings built one way. */
 export type Group = { n: number; sum: Line[] };
-/** Per number of lines. */
+/** Per way of building the letter: "2" is the first way with 2 lines, "2.1" the next. */
 export type Groups = Record<string, Group>;
 
 const length = (line: Line) =>
@@ -157,28 +161,62 @@ export function warp(line: Line, to: Line): Line {
 
 const tenth = (n: number) => Math.round(n * 10) / 10;
 
+/** How many lines a group's drawings have: its key is "2" for the first way of building with 2 lines, "2.1" for the next. */
+const linesOf = (key: string) => parseInt(key, 10);
+
+/** How far apart two lined-up drawings are: the mean distance between paired points, in box units. */
+const apart = (a: Line[], b: Line[]) => a.reduce((s, line, i) => s + gap(line, b[i]), 0) / (a.length * POINTS);
+
+/** How differently two lined-up drawings share their ink between their lines: the largest gap between matching lines' shares, from 0 to 1. */
+function unlike(a: Line[], b: Line[]): number {
+  const shares = (lines: Line[]) => {
+    // A dot counts as a dot's length: its own is only the hand's shake.
+    const lengths = lines.map((line) => Math.max(DOT, length(line)));
+    const total = lengths.reduce((s, l) => s + l, 0);
+    return lengths.map((l) => l / total);
+  };
+  const [x, y] = [shares(a), shares(b)];
+  return Math.max(...x.map((share, i) => Math.abs(share - y[i])));
+}
+
 /**
- * Adds one drawing, already set on the lines, to the sum of drawings with as
- * many lines. Changes `groups`. `seed`: a good drawing of the letter, that the
+ * Adds one drawing, already set on the lines, to the sum of the drawings built
+ * like it. Changes `groups`. `seed`: a good drawing of the letter, that the
  * first drawing with as many lines is lined up with.
+ *
+ * The same number of lines can build a letter from different parts (a Y as an
+ * arm and a long line, or as a V and a stem): lined up together, an arm pairs
+ * with a V and the average folds. Such drawings share their ink differently
+ * between their lines, where a bigger or slanted letter built the same way
+ * does not. So a drawing joins the closest sum whose lines share the ink like
+ * its own, within `SPLIT`; with none, it starts its own sum, up to `FORMS` per
+ * number of lines, past which it joins the closest.
  */
 export function addDrawing(groups: Groups, lines: Line[], seed?: Line[]): void {
   const drawn = lines.filter((line) => line.length).map((line) => resample(line));
   if (!drawn.length) return;
-  const key = String(drawn.length);
-  const group = groups[key];
-  if (!group) {
-    const first = seed?.length === drawn.length ? lineUp(drawn, seed.map((line) => resample(line))) : drawn;
-    groups[key] = { n: 1, sum: first.map((line) => line.map(([x, y]) => [tenth(x), tenth(y)])) };
+  const keys = Object.keys(groups).filter((key) => linesOf(key) === drawn.length);
+  let best: { group: Group; lined: Line[]; far: number; alike: boolean } | null = null;
+  for (const key of keys) {
+    const group = groups[key];
+    const mean = group.sum.map((line) => line.map(([x, y]) => [x / group.n, y / group.n]));
+    const lined = lineUp(drawn, mean);
+    const far = apart(lined, mean);
+    const alike = unlike(lined, mean) <= SPLIT;
+    if (!best || (alike && !best.alike) || (alike === best.alike && far < best.far)) best = { group, lined, far, alike };
+  }
+  if (best && (best.alike || keys.length >= FORMS)) {
+    const { group, lined } = best;
+    group.sum = group.sum.map((line, i) => line.map(([x, y], j) => [tenth(x + lined[i][j][0]), tenth(y + lined[i][j][1])]));
+    group.n++;
     return;
   }
-  const mean = group.sum.map((line) => line.map(([x, y]) => [x / group.n, y / group.n]));
-  const lined = lineUp(drawn, mean);
-  group.sum = group.sum.map((line, i) => line.map(([x, y], j) => [tenth(x + lined[i][j][0]), tenth(y + lined[i][j][1])]));
-  group.n++;
+  const first = !keys.length && seed?.length === drawn.length ? lineUp(drawn, seed.map((line) => resample(line))) : drawn;
+  const key = keys.length ? `${drawn.length}.${keys.length}` : String(drawn.length);
+  groups[key] = { n: 1, sum: first.map((line) => line.map(([x, y]) => [tenth(x), tenth(y)])) };
 }
 
-/** The average of the most drawn number of lines (fewer lines on a tie). A short line is a dot. */
+/** The average of the way of building the letter most people drew (fewer lines on a tie). A short line is a dot. */
 export function meanLetter(groups: Groups): Line[] {
   let pick: string | null = null;
   for (const key of Object.keys(groups)) {
