@@ -16,7 +16,7 @@ let letters = existsSync(cache) ? JSON.parse(readFileSync(cache, "utf8")) : null
 if (!letters || GLYPHS.some((glyph) => !letters[glyph])) {
   letters = {};
   for (const glyph of GLYPHS) {
-    const res = await fetch(`https://clementrog.com/api/font/letter?l=${encodeURIComponent(glyph)}`);
+    const res = await fetch(`https://communitysans.com/api/font/letter?l=${encodeURIComponent(glyph)}`);
     if (!res.ok) throw new Error(`${glyph}: ${res.status}`);
     const { paths, count, samples } = await res.json();
     letters[glyph] = { live: paths, count, drawings: samples };

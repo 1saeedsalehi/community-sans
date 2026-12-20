@@ -4,7 +4,7 @@ A free typeface, drawn by everyone who joins.
 
 ![The 76 letters of Community Sans, capitals included](images/letters.png)
 
-Draw a letter on your phone at [clementrog.com/font](https://clementrog.com/font). Each letter of the font is the average of everyone's drawings of it, so the font changes a little with every new drawing.
+Draw a letter on your phone at [communitysans.com](https://communitysans.com). Each letter of the font is the average of everyone's drawings of it, so the font changes a little with every new drawing.
 
 The font comes out on 1 January 2027 under the SIL Open Font License, as a release of this repo. Watch the repo (Custom, Releases) to get it that day.
 
