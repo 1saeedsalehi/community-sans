@@ -47,6 +47,14 @@ heights("()", 92, 286);
 heights("@", DIGIT_TOP, 280);
 heights(":", 160, BASELINE);
 heights(";", 160, 282);
+heights("éèàñüß", 96, BASELINE);
+heights("ç", X_LINE, 300);
+heights("¿¡", X_LINE, 296);
+heights("€$£%/♡☺☆♫☮☃", DIGIT_TOP, BASELINE);
+heights("+", 154, 246);
+heights("=", 180, 220);
+heights("∞", 158, 242);
+heights("𝄞", 86, 304);
 
 /** Marks too small to take a height: they are moved, never scaled. */
 const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {

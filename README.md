@@ -2,16 +2,18 @@
 
 A free typeface, drawn by everyone who joins.
 
-![The 76 letters of Community Sans, capitals included](images/letters.png)
+![A snapshot of the first 76 characters of Community Sans](images/letters.png)
 
 Draw a letter on your phone at [communitysans.com](https://communitysans.com). Each letter of the font is the average of everyone's drawings of it, so the font changes a little with every new drawing.
+
+You can draw 100 glyphs. The first 76 are lowercase letters, digits, marks and capitals. The 24 newer ones include accented letters, symbols like € and %, and a few fun ones like ♡ and 𝄞.
 
 The font comes out on 1 January 2027 under the SIL Open Font License, as a release of this repo. Watch the repo (Custom, Releases) to get it that day.
 
 ## How a letter is made
 
 1. You draw one glyph in a box, with a finger or a pen. `validateStrokes` in [src/drawing.ts](src/drawing.ts) refuses what no drawing holds (more than 12 lines or 2,000 points, a point outside the box). The drawing is stored as you made it and never changed.
-2. A small image model on the site checks that the drawing is the glyph asked. It was trained on the drawings people sent, and gives a score for each of the 76 glyphs. A drawing that scores under 5% for its own letter stays out of the average. The model is not in this repo.
+2. For the original 76 glyphs, a small image model on the site checks that you drew the glyph you were asked for. It was trained on the drawings people sent and gives each glyph a score. A drawing that scores under 5% for its own letter stays out of the average. The model is not in this repo. For the 24 newer characters, the site skips the model. It uses the distance grid in step 4 to compare your drawing with reference shapes and the crowd's drawings instead.
 3. `fit` in [src/shape.ts](src/shape.ts) scales it evenly and sets it on the lines, like every other letter.
 4. [src/field.ts](src/field.ts) turns it into a distance grid and compares it with the crowd's. A drawing far from everyone else (a scribble, the wrong letter) stays out of the average.
 5. [src/mean.ts](src/mean.ts) makes the letter, point by point. Each drawing's lines are cut into 96 points, lined up with the crowd's (same order, same direction, same start on an o), each point paired with the crowd's matching point, and averaged. Nothing smooths the result, so it keeps the crowd's wobble.
@@ -20,11 +22,11 @@ People draw some letters with a different number of lines: a t in one line or tw
 
 A drawing kept out by the model or by the distance grid is stored, but it never joins the average, so its way can't take over. Some ways are kept out on purpose. A z drawn like a 3 shares its top with an ordinary z, so the two mostly end up averaged together, and once enough people draw it, the letter is neither.
 
-![Each letter, one person's drawing after another](images/crowd.svg)
+![The first 76 characters, one person's drawing after another](images/crowd.svg)
 
-The 24 latest drawings of each letter, one after another.
+A snapshot of the first 76 characters, each with its 24 latest drawings at the time.
 
-![Every drawing of each letter, stacked](images/crowd.png)
+![The same snapshot of the first 76 characters, with the drawings stacked](images/crowd.png)
 
 The same drawings, stacked.
 

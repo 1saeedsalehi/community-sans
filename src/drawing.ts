@@ -6,12 +6,17 @@
  * inside these limits. Check your own drawings with it before you average them.
  */
 
-/** The 76 glyphs people draw. The capitals came last, so they stay last: the site's tokens name a glyph by its place in this list. */
+/**
+ * The 100 glyphs people draw. The site's tokens name a glyph by its place,
+ * so the first 76 keep their order and the 24 new ones follow the capitals.
+ */
 export const GLYPHS = [
   ..."abcdefghijklmnopqrstuvwxyz",
   ..."0123456789",
   ...".,'!?-&():;\"@#",
   ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  ..."éèàçñüß¿¡€$£%+=/",
+  ..."♡∞☺☆♫☮☃𝄞",
 ];
 
 /** The drawing box: 346 × 400 units, y down. The edge ticks mark the x-height line and the baseline. */

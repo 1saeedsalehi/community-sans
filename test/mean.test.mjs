@@ -72,14 +72,28 @@ test("a drawing the site would refuse is refused here too", async () => {
   assert.equal(validateStrokes([[[Infinity, 100, 0]]], "."), "Bad point.");
 });
 
-test("a capital stands on the baseline at the digits' height, and needs ink like any letter", async () => {
+test("the 100 glyphs keep their order and capitals still fit like digits and need ink", async () => {
   const { GLYPHS, validateStrokes } = await import("../src/drawing.ts");
   const { fit } = await import("../src/shape.ts");
-  assert.equal(GLYPHS.length, 76);
-  assert.equal(GLYPHS.slice(50).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  assert.equal(GLYPHS.length, 100);
+  assert.equal(GLYPHS.slice(0, 50).join(""), "abcdefghijklmnopqrstuvwxyz0123456789.,'!?-&():;\"@#");
+  assert.equal(GLYPHS.slice(50, 76).join(""), "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  assert.equal(GLYPHS.slice(76).join(""), "éèàçñüß¿¡€$£%+=/♡∞☺☆♫☮☃𝄞");
+  assert.equal(GLYPHS[99], "\u{1D11E}");
+  assert.doesNotMatch(GLYPHS.join(""), /[\uFE0E\uFE0F]/);
   const ys = fit("H", [line(150, 150, 150, 200), line(190, 150, 190, 200), line(150, 175, 190, 175)]).flat().map(([, y]) => y);
   assert.deepEqual([Math.min(...ys), Math.max(...ys)], [108, 258]);
   assert.equal(validateStrokes([[[173, 250, 0]]], "A"), "Too little ink.");
+});
+
+test("the new glyphs fit their own heights and need ink like letters", async () => {
+  const { validateStrokes } = await import("../src/drawing.ts");
+  const { fit } = await import("../src/shape.ts");
+  for (const [glyph, top, bottom] of [["𝄞", 86, 304], ["=", 180, 220], ["ç", 146, 300]]) {
+    const [stroke] = fit(glyph, [line(173, 150, 173, 214)]);
+    assert.deepEqual(stroke.map(([, y]) => y), [top, bottom]);
+  }
+  assert.equal(validateStrokes([[[173, 200, 0]]], "+"), "Too little ink.");
 });
 
 test("a Y built as a V and a stem keeps apart from one built as an arm and a long line", () => {
