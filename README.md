@@ -11,11 +11,14 @@ The font comes out on 1 January 2027 under the SIL Open Font License, as a relea
 ## How a letter is made
 
 1. You draw one glyph in a box, with a finger or a pen. `validateStrokes` in [src/drawing.ts](src/drawing.ts) refuses what no drawing holds (more than 12 lines or 2,000 points, a point outside the box). The drawing is stored as you made it and never changed.
-2. `fit` in [src/shape.ts](src/shape.ts) scales it evenly and sets it on the lines, like every other letter.
-3. [src/field.ts](src/field.ts) turns it into a distance grid and compares it with the crowd's. A drawing far from everyone else (a scribble, the wrong letter) stays out of the average.
-4. [src/mean.ts](src/mean.ts) makes the letter, point by point. Each drawing's lines are cut into 96 points, lined up with the crowd's (same order, same direction, same start on an o), each point paired with the crowd's matching point, and averaged. Nothing smooths the result, so it keeps the crowd's wobble.
+2. A small image model on the site checks that the drawing is the glyph asked. It was trained on the drawings people sent, and gives a score for each of the 76 glyphs. A drawing that scores under 5% for its own letter stays out of the average. The model is not in this repo.
+3. `fit` in [src/shape.ts](src/shape.ts) scales it evenly and sets it on the lines, like every other letter.
+4. [src/field.ts](src/field.ts) turns it into a distance grid and compares it with the crowd's. A drawing far from everyone else (a scribble, the wrong letter) stays out of the average.
+5. [src/mean.ts](src/mean.ts) makes the letter, point by point. Each drawing's lines are cut into 96 points, lined up with the crowd's (same order, same direction, same start on an o), each point paired with the crowd's matching point, and averaged. Nothing smooths the result, so it keeps the crowd's wobble.
 
 People draw some letters with a different number of lines: a t in one line or two. Others use the same number of lines but different parts: a Y as a V and a stem, or as one arm and a long line. Some use the same lines and draw them another way: a two-storey a among one-storey ones, a d begun at the top of its stem instead of round its bowl. A drawing that stays far from the crowd's once lined up counts as drawn another way. Those can't be lined up with each other, so the letter follows the way most people drew it. The other drawings still count, and they take over if their way becomes the most common.
+
+A drawing kept out by the model or by the distance grid is stored, but it never joins the average, so its way can't take over. Some ways are kept out on purpose. A z drawn like a 3 shares its top with an ordinary z, so the two mostly end up averaged together, and once enough people draw it, the letter is neither.
 
 ![Each letter, one person's drawing after another](images/crowd.svg)
 
