@@ -5,7 +5,7 @@
 // them with this checkout's src/mean.ts, and shows your letters next to the
 // live ones. Change src/mean.ts, run it again, compare.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { addDrawing, meanLetter } from "../src/mean.ts";
+import { addDrawing, fade, meanLetter } from "../src/mean.ts";
 import { fit } from "../src/shape.ts";
 import { toCurve } from "../src/paths.ts";
 import { GLYPHS, validateStrokes } from "../src/drawing.ts";
@@ -31,6 +31,7 @@ function average(glyph, drawings) {
     // The page's samples carry no times: give every point 0 ms, then check them as the site does.
     const strokes = validateStrokes(drawing.map((s) => s.map(([x, y]) => [x, y, 0])), glyph);
     if (typeof strokes === "string") continue;
+    fade(groups);
     addDrawing(groups, fit(glyph, strokes.map((s) => s.map(([x, y]) => [x, y]))));
   }
   return fit(glyph, meanLetter(groups));
@@ -47,6 +48,6 @@ body{margin:24px;font:14px/20px system-ui,sans-serif;background:#f4f3ef;color:#0
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 main div{display:grid;grid-template-columns:16px 1fr 1fr;align-items:center;gap:4px;background:#fff;border-radius:8px;padding:6px}
 svg{width:100%}path{fill:none;stroke:#0a0a0a;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
-</style><p>Each tile: the live letter (built from every drawing), then yours (from the 24 latest).</p><main>${rows.join("")}</main>`,
+</style><p>Each tile: the live letter, then yours, from the 24 latest drawings, each pulling its letter as on the site.</p><main>${rows.join("")}</main>`,
 );
 console.log("Wrote try/out.html");

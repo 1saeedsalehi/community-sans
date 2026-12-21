@@ -5,14 +5,21 @@
  * crowd's (same order, same direction, and for a closed line the same start),
  * each point paired with the crowd's matching point even where the hands spent
  * their ink differently (a small inner a in a big @), and added to a running
- * sum. The first drawing of a letter is lined up with a good one (the site keeps one per letter),
- * so that an odd first hand can't set the order for everyone after. The average is the sum divided by the count:
- * everyone counts the same, and nothing smooths it afterwards, so it keeps the
- * crowd's wobble. Drawings made with a different number of lines can't be
- * lined up with each other, and neither can drawings that build the letter
- * from different parts (a Y as a V and a stem, or as an arm and a long line),
- * so each way of building it keeps its own sum, and the letter shows the one
- * most people drew. A drawing that stays far from every sum once lined up (a
+ * sum. The first drawing of a letter is lined up with a good one (the site
+ * keeps one per letter), so that an odd first hand can't set the order for
+ * everyone after. The average is the sum divided by the count, and nothing
+ * smooths it afterwards, so it keeps the crowd's wobble.
+ *
+ * Before each drawing joins, `fade` shrinks every sum by `PULL`: the new
+ * drawing then moves its letter a fifth of the way toward itself, the
+ * 100,000th as much as the 10th, and older drawings fade. The letter is
+ * mostly its last few hands.
+ *
+ * Drawings made with a different number of lines can't be lined up with each
+ * other, and neither can drawings that build the letter from different parts
+ * (a Y as a V and a stem, or as an arm and a long line), so each way of
+ * building it keeps its own sum, and the letter shows the one most people
+ * drew lately. A drawing that stays far from every sum once lined up (a
  * two-storey a among one-storey ones, a d begun at the top of its stem) was
  * drawn another way too, and starts its own sum.
  *
@@ -22,6 +29,9 @@
 
 /** Points per line in the sum. */
 export const POINTS = 96;
+
+/** How far each new drawing moves its letter toward itself, once the letter has a few. */
+export const PULL = 0.2;
 
 const BAND = 18; // how many points ahead or behind a point may pair with the crowd's
 const DOT = 12; // an average line shorter than this is a dot
@@ -226,6 +236,24 @@ export function addDrawing(groups: Groups, lines: Line[], seed?: Line[]): void {
   let key = String(drawn.length);
   for (let i = 1; key in groups; i++) key = `${drawn.length}.${i}`;
   groups[key] = { n: 1, sum: first.map((line) => line.map(([x, y]) => [tenth(x), tenth(y)])) };
+}
+
+/**
+ * Shrinks every sum by `pull`, as if each drawing in it counted that much less:
+ * call it before `addDrawing`, and the new drawing weighs `pull` of the letter.
+ * A way of building the letter nobody has drawn for a long while goes.
+ */
+export function fade(groups: Groups, pull = PULL): void {
+  const keep = 1 - pull;
+  for (const key of Object.keys(groups)) {
+    const group = groups[key];
+    group.n = Math.round(group.n * keep * 10_000) / 10_000;
+    if (group.n < 0.02) {
+      delete groups[key];
+      continue;
+    }
+    group.sum = group.sum.map((line) => line.map(([x, y]) => [tenth(x * keep), tenth(y * keep)]));
+  }
 }
 
 const meanOf = (group: Group): Line[] => group.sum.map((line) => line.map(([x, y]) => [x / group.n, y / group.n]));

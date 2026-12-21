@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDrawing, lineUp, meanLetter, resample } from "../src/mean.ts";
+import { addDrawing, fade, lineUp, meanLetter, resample } from "../src/mean.ts";
 
 const line = (x0, y0, x1, y1) => [[x0, y0], [x1, y1]];
 const ring = (cx, cy, r, start = 0, n = 60) =>
@@ -149,4 +149,28 @@ test("a Y's two ways stay apart even once their averages blur toward each other"
   const groups = { 2: { n: 10, sum: times(arm, 10) }, "2.1": { n: 10, sum: times(blurred, 10) } };
   addDrawing(groups, armAndLine);
   assert.deepEqual(Object.values(groups).map((g) => g.n).sort((a, b) => a - b), [10, 11]);
+});
+
+test("with fade, the 1,000th drawing moves its letter as far as the 10th: a fifth of the way", () => {
+  const groups = {};
+  for (let i = 0; i < 1000; i++) {
+    fade(groups);
+    addDrawing(groups, [line(140, 146, 140, 258)]);
+  }
+  fade(groups);
+  addDrawing(groups, [line(160, 146, 160, 258)]);
+  const [mean] = meanLetter(groups);
+  // 140 + 0.2 × 20 (a line 50 away would be drawn another way, and start its own sum)
+  assert.ok(mean.every(([x]) => Math.abs(x - 144) < 0.5), `x ${mean[0][0]}`);
+});
+
+test("with fade, a way of drawing nobody uses any more goes", () => {
+  const groups = {};
+  fade(groups);
+  addDrawing(groups, [line(170, 104, 172, 106), line(170, 160, 170, 258)]);
+  for (let i = 0; i < 30; i++) {
+    fade(groups);
+    addDrawing(groups, [line(170, 120, 170, 258)]);
+  }
+  assert.deepEqual(Object.keys(groups), ["1"]);
 });
