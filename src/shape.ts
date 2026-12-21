@@ -47,13 +47,16 @@ heights("()", 92, 286);
 heights("@", DIGIT_TOP, 280);
 heights(":", 160, BASELINE);
 heights(";", 160, 282);
-heights("éèàñüßäöåáíóú", 96, BASELINE);
-heights("æ", X_LINE, BASELINE);
+heights("éèàñüßäöåáíóúâêîôûëïùãõìò", 96, BASELINE);
+heights("æœ", X_LINE, BASELINE);
 // An ø's slash runs a little past the o, above and below.
 heights("ø", 136, 268);
+heights("Æ", DIGIT_TOP, BASELINE);
+heights("Ø", 98, 268);
+heights("ÅÄÖÜÉ", 78, BASELINE);
 heights("ç", X_LINE, 300);
 heights("¿¡", X_LINE, 296);
-heights("€$£%/♡☺☆♫☮☃☂♞☠", DIGIT_TOP, BASELINE);
+heights("€$£%/♡☺☆♫☮☃☂♞☠✂♛✈☄", DIGIT_TOP, BASELINE);
 heights("+", 154, 246);
 heights("=", 180, 220);
 heights("∞", 158, 242);
@@ -69,7 +72,7 @@ const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {
 };
 
 /** Glyphs with a line that may close on itself: a small gap there is closed. An e or a c is never closed. */
-const RINGS = new Set("abdgopq0689BDOPQRà%∞☺☮☃äöåøáó☂♞☠");
+const RINGS = new Set("abdgopq0689BDOPQRà%∞☺☮☃äöåøáó☂♞☠âôãõòØÅÖ✂♛✈☄");
 
 const bounds = (lines: Line[]) => {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
