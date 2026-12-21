@@ -53,11 +53,17 @@ heights("æœ", X_LINE, BASELINE);
 heights("ø", 136, 268);
 heights("Æ", DIGIT_TOP, BASELINE);
 heights("Ø", 98, 268);
-heights("ÅÄÖÜÉ", 78, BASELINE);
+heights("ÅÄÖÜÉÑ", 78, BASELINE);
+heights("Ç", DIGIT_TOP, 300);
+heights("Œ", DIGIT_TOP, BASELINE);
 heights("ç", X_LINE, 300);
 heights("¿¡", X_LINE, 296);
-heights("€$£%/♡☺☆♫☮☃☂♞☠✂♛✈☄", DIGIT_TOP, BASELINE);
-heights("+", 154, 246);
+heights("€$£%/\\♡☺☆♫☮☃☂♞☠✂♛✈☄", DIGIT_TOP, BASELINE);
+heights("+<>", 154, 246);
+heights("[]{}|", 92, 286);
+heights("*", DIGIT_TOP, 180);
+heights("^", DIGIT_TOP, 150);
+heights("~", 190, 222);
 heights("=", 180, 220);
 heights("∞", 158, 242);
 heights("𝄞", 86, 304);
@@ -69,6 +75,8 @@ const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {
   "'": ["top", DIGIT_TOP],
   '"': ["top", DIGIT_TOP],
   "-": ["middle", 206],
+  "`": ["top", DIGIT_TOP],
+  _: ["middle", 282],
 };
 
 /** Glyphs with a line that may close on itself: a small gap there is closed. An e or a c is never closed. */

@@ -6,14 +6,14 @@ A free typeface, drawn by everyone who joins.
 
 Draw a letter on your phone at [communitysans.com](https://communitysans.com). Each letter is an average of people's drawings. Every new drawing pulls its letter 20% closer, so the font keeps moving and the latest drawings count most.
 
-You can draw 136 glyphs. The first 76 are lowercase letters, digits, marks and capitals. The 60 newer ones include accented letters like é and ö, symbols like € and %, and a few fun ones like ♡ and 𝄞.
+You can draw 152 glyphs. The first 76 are lowercase letters, digits, marks and capitals. The 76 newer ones include accented letters like é and ö, symbols like €, % and *, and a few fun ones like ♡ and 𝄞.
 
 The font comes out on 1 January 2027 under the SIL Open Font License, as a release of this repo. Watch the repo (Custom, Releases) to get it that day.
 
 ## How a letter is made
 
 1. You draw one glyph in a box, with a finger or a pen. `validateStrokes` in [src/drawing.ts](src/drawing.ts) refuses what no drawing holds (more than 12 lines or 2,000 points, a point outside the box). The drawing is stored as you made it and never changed.
-2. For the original 76 glyphs, a small image model on the site checks that you drew the glyph you were asked for. It was trained on the drawings people sent and gives each glyph a score. A drawing that scores under 5% for its own letter stays out of the average. The model is not in this repo. For the 60 newer characters, the site skips the model. It uses the distance grid in step 4 to compare your drawing with reference shapes and the crowd's drawings instead.
+2. For the original 76 glyphs, a small image model on the site checks that you drew the glyph you were asked for. It was trained on the drawings people sent and gives each glyph a score. A drawing that scores under 5% for its own letter stays out of the average. The model is not in this repo. For the 76 newer characters, the site skips the model. It uses the distance grid in step 4 to compare your drawing with reference shapes and the crowd's drawings instead.
 3. `fit` in [src/shape.ts](src/shape.ts) scales it evenly and sets it on the lines, like every other letter.
 4. [src/field.ts](src/field.ts) turns it into a distance grid and compares it with the crowd's. A drawing far from everyone else (a scribble, the wrong letter) stays out of the average.
 5. [src/mean.ts](src/mean.ts) makes the letter, point by point. Each drawing's lines are cut into 96 points, lined up with the crowd's (same order, same direction, same start on an o), each point paired with the crowd's matching point, and averaged. Before a drawing joins, the ones already in count 20% less (`PULL`). So your drawing pulls the letter a fifth of the way toward what you drew, whether it's the 10th or the 100,000th. The letter is mostly the last few hands. Nothing smooths the result, so it keeps the crowd's wobble.
