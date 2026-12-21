@@ -66,7 +66,7 @@ const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {
 };
 
 /** Glyphs with a line that may close on itself: a small gap there is closed. An e or a c is never closed. */
-const RINGS = new Set("abdgopq0689BDOPQR");
+const RINGS = new Set("abdgopq0689BDOPQRà%∞☺☮☃");
 
 const bounds = (lines: Line[]) => {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
