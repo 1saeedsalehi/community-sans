@@ -10,10 +10,10 @@
  * everyone after. The average is the sum divided by the count, and nothing
  * smooths it afterwards, so it keeps the crowd's wobble.
  *
- * Before each drawing joins, `fade` shrinks every sum by `PULL`: the new
- * drawing then moves its letter a fifth of the way toward itself, the
- * 100,000th as much as the 10th, and older drawings fade. The letter is
- * mostly its last few hands.
+ * Before each drawing joins, `fade` shrinks every sum by `PULL`, so older
+ * drawings count less and each new one pulls the letter a fifth of the way
+ * closer, the 100,000th as much as the 10th. The letter is mostly its last
+ * few hands.
  *
  * Drawings made with a different number of lines can't be lined up with each
  * other, and neither can drawings that build the letter from different parts
@@ -30,7 +30,7 @@
 /** Points per line in the sum. */
 export const POINTS = 96;
 
-/** How far each new drawing moves its letter toward itself, once the letter has a few. */
+/** How far each new drawing pulls the letter closer, once the letter has a few. */
 export const PULL = 0.2;
 
 const BAND = 18; // how many points ahead or behind a point may pair with the crowd's
@@ -239,9 +239,9 @@ export function addDrawing(groups: Groups, lines: Line[], seed?: Line[]): void {
 }
 
 /**
- * Shrinks every sum by `pull`, as if each drawing in it counted that much less:
- * call it before `addDrawing`, and the new drawing weighs `pull` of the letter.
- * A way of building the letter nobody has drawn for a long while goes.
+ * Shrinks every sum by `pull`, so earlier drawings count that much less.
+ * Call it before `addDrawing`, and each new drawing weighs `pull` of the letter
+ * once it has a few. A way of building the letter nobody has drawn for a while is dropped.
  */
 export function fade(groups: Groups, pull = PULL): void {
   const keep = 1 - pull;
