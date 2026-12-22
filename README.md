@@ -12,8 +12,13 @@ The font comes out on 1 January 2027 under the SIL Open Font License, as a relea
 
 ## How a letter is made
 
+<<<<<<< Updated upstream
 1. You draw one glyph in a box, with a finger or a pen. `validateStrokes` in [src/drawing.ts](src/drawing.ts) refuses what no drawing holds (more than 40 lines or 2,000 points, a point outside the box). The drawing is stored as you made it and never changed.
 2. A small image model on the site checks that you drew the glyph you were asked for. It was trained on the drawings people sent and gives each glyph it has learnt a score, and one more for junk: scribbles, words and rude drawings. A drawing that scores under 5% for its own letter, or that is more likely junk than not, stays out of the average. Someone who sends clear junk three times in a day is left out for the rest of that day. The model is not in this repo. It has learnt 152 of the 156 glyphs. The newest four, þ Þ ð Ð, only have the distance grid in step 4 until the model is trained again.
+=======
+1. You draw one glyph in a box, with a finger or a pen. `validateStrokes` in [src/drawing.ts](src/drawing.ts) refuses what no drawing holds (more than 12 lines or 2,000 points, a point outside the box). The drawing is stored as you made it and never changed.
+2. A small image model on the site checks that you drew the glyph you were asked for. It was trained on the drawings people sent and gives each glyph it has learnt a score, and one more for junk: scribbles, words and rude drawings. A drawing that scores under 5% for its own letter, or that is more likely junk than not, stays out of the average. Someone who sends clear junk three times in a day is left out for the rest of that day. The model is not in this repo. A glyph added since it was last trained is only checked for junk, and by the distance grid in step 4, until the model is trained again.
+>>>>>>> Stashed changes
 3. `fit` in [src/shape.ts](src/shape.ts) scales it evenly and sets it on the lines, like every other letter.
 4. [src/field.ts](src/field.ts) turns it into a distance grid and compares it with the crowd's. A drawing far from everyone else (a scribble, the wrong letter) stays out of the average.
 5. [src/mean.ts](src/mean.ts) makes the letter, point by point. Each drawing's lines are cut into 96 points, lined up with the crowd's (same order, same direction, same start on an o), each point paired with the crowd's matching point, and averaged. Before a drawing joins, the ones already in count 20% less (`PULL`). So your drawing pulls the letter a fifth of the way toward what you drew, whether it's the 10th or the 100,000th. The letter is mostly the last few hands. Nothing smooths the result, so it keeps the crowd's wobble.
