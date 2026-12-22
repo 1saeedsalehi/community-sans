@@ -38,8 +38,8 @@ const DOT = 12; // an average line shorter than this is a dot
 const CLOSED = 0.15; // a line whose ends are this close, as a share of its length, is closed (an o)
 const SPLIT = 0.3; // a line whose share of the ink differs by this much from the sum's matching line is another part of the letter
 const FORMS = 5; // the most ways of building a letter kept apart, per number of lines
-const FAR = 34; // a drawing this far from a sum once lined up (mean paired-point distance, box units) was drawn another way: a two-storey a, a d begun at the top of its stem
-const MERGE = 28; // two sums whose averages come this close, sharing their ink alike (within half of `SPLIT`), are one way of drawing after all
+const FAR = 24; // a drawing this far from a sum once lined up (mean paired-point distance, box units) was drawn another way: a two-storey a, a d begun at the top of its stem
+const MERGE = 18; // two sums whose averages come this close, sharing their ink alike (within half of `SPLIT`), are one way of drawing after all. At 28, d's begun with the bowl and d's begun with the stem became one, and the d folded (22 December 2026)
 
 type Line = number[][];
 

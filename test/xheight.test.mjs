@@ -32,6 +32,13 @@ test("x-height: a k reaches the x-height line with its arm, also when its leg is
   near(ends([toXHeight("k", k)[1]])[0], 146, "the k's arm");
 });
 
+test("x-height: the hook at the foot of a d is not its bowl", () => {
+  // In one line: the bowl from its top right, up the stem, back down, and a hook that turns up.
+  const d = [[...arc(170, 218, 40, 40, -60, -360), ...line([210, 218], [210, 96], [210, 258], [226, 258], [232, 222])]];
+  const [set] = toXHeight("d", d);
+  near(Math.min(...set.slice(0, 41).map(([, y]) => y)), 146, "the top of the d's bowl");
+});
+
 test("x-height: a stem stays straight, and an i's and a j's reach the x-height line under their dot", () => {
   const stem = toXHeight("b", b)[0].slice(0, 20).map(([x]) => x);
   near(Math.max(...stem), Math.min(...stem), "the b's stem");

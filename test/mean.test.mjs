@@ -127,15 +127,36 @@ test("a two-storey a drawn in one line keeps apart from the one-storey a's, and 
   assert.ok(a.some(([x, y]) => Math.abs(Math.hypot(x - 160, y - 202) - 50) < 4 && x < 120)); // the ring's left side, which no two-storey a has
 });
 
+// Four real d's, two of them begun at the top of the stem.
+const DS = [
+  [[[191,177],[174,172],[159,168],[148,169],[136,172],[127,177],[121,186],[116,195],[113,207],[113,218],[114,227],[117,234],[122,241],[127,248],[135,251],[143,253],[149,250],[156,241],[161,227],[165,207],[168,184],[172,161],[172,142],[172,125],[172,112],[170,101],[169,96],[170,105],[172,120],[173,139],[177,161],[182,182],[187,202],[194,219],[202,233],[211,245],[220,254],[229,258],[233,258]]],
+  [[[193,96],[193,103],[194,110],[195,116],[196,126],[198,137],[199,146],[200,156],[201,164],[204,173],[206,181],[207,189],[208,195],[209,201],[209,207],[210,214],[209,220],[209,226],[208,231],[207,236],[205,233],[203,227],[199,218],[195,207],[190,196],[186,188],[180,180],[173,176],[166,173],[161,173],[156,175],[150,180],[145,185],[142,191],[139,197],[137,203],[137,210],[136,218],[136,225],[138,234],[141,241],[143,246],[146,252],[151,256],[157,257],[162,258],[167,258],[172,256],[178,251],[183,245],[186,242],[188,237],[190,230],[190,223],[193,217],[197,211],[201,208],[206,204],[210,199]]],
+  [[[178,217],[177,212],[173,207],[169,203],[164,198],[158,196],[153,197],[148,199],[142,202],[137,206],[133,211],[129,217],[126,222],[125,227],[125,233],[126,240],[129,243],[132,246],[135,248],[142,251],[147,252],[155,251],[160,249],[163,247],[169,240],[175,225],[177,210],[178,195],[178,181],[179,167],[180,154],[181,139],[181,124],[180,114],[180,105],[180,98],[180,96],[178,108],[176,124],[177,141],[177,157],[177,173],[178,187],[180,199],[181,210],[182,218],[183,225],[184,233],[185,240],[186,246],[188,252],[189,256],[193,258],[199,257],[209,251],[221,246]]],
+  [[[207,221],[194,210],[182,201],[169,193],[153,192],[138,210],[135,232],[136,251],[149,258],[164,258],[182,251],[197,241],[207,227],[211,202],[211,175],[202,147],[189,123],[181,105],[180,96]]],
+];
+
+test("d's begun with the bowl and d's begun with the stem don't fold into one", () => {
+  const groups = {};
+  for (const d of DS) {
+    fade(groups);
+    addDrawing(groups, d);
+  }
+  const points = meanLetter(groups).flatMap((l) => resample(l));
+  // How far the average is from a drawing: every point of one to the closest of the other, both ways.
+  const from = (a, b) => a.reduce((sum, [x, y]) => sum + Math.min(...b.map(([u, v]) => Math.hypot(x - u, y - v))), 0) / a.length;
+  const off = DS.map((d) => d.flatMap((l) => resample(l))).map((d) => Math.max(from(points, d), from(d, points)));
+  assert.ok(Math.min(...off) < 9, `the d is ${Math.min(...off).toFixed(1)} from the closest hand`);
+});
+
 test("two sums that start apart become one once their averages come close", () => {
   const stem = (x) => [line(x, 146, x, 258)];
   const groups = {};
-  for (const x of [100, 140]) addDrawing(groups, stem(x)); // 40 apart: two sums
+  for (const x of [100, 130]) addDrawing(groups, stem(x)); // 30 apart: two sums
   assert.equal(Object.keys(groups).length, 2);
-  for (const x of [120, 130]) addDrawing(groups, stem(x)); // their averages close in: 110 and 135
+  for (const x of [115, 120]) addDrawing(groups, stem(x)); // their averages close in: 107.5 and 125
   assert.deepEqual(Object.values(groups).map((g) => g.n), [4]);
   const [mean] = meanLetter(groups);
-  assert.ok(mean.every(([x]) => Math.abs(x - 122.5) < 0.5));
+  assert.ok(mean.every(([x]) => Math.abs(x - 116.25) < 0.5));
 });
 
 test("a Y's two ways stay apart even once their averages blur toward each other", () => {

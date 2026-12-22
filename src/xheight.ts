@@ -83,7 +83,8 @@ export function toXHeight(glyph: string, lines: Line[]): Line[] {
       : [];
   if (!seams.length) return lines;
   // A k's leg may be its own line, starting under the arm: the arm's end is the one that counts.
-  const seam = glyph === "k" ? Math.max(...seams) : Math.min(...seams);
+  // A d's stem may end in a hook that turns up: the bowl is the higher of the two.
+  const seam = "dk".includes(glyph) ? Math.max(...seams) : Math.min(...seams);
   if (seam <= 0 || seam >= tall) return lines;
 
   const taller = Math.min(MOST, Math.abs(part - start) / seam);
