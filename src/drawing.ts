@@ -7,8 +7,8 @@
  */
 
 /**
- * The 152 glyphs people draw. The site's tokens name a glyph by its place,
- * so the first 76 keep their order and the 76 newer ones follow the capitals.
+ * The 156 glyphs people draw. The site's tokens name a glyph by its place,
+ * so the first 76 keep their order and the 80 newer ones follow the capitals.
  */
 export const GLYPHS = [
   ..."abcdefghijklmnopqrstuvwxyz",
@@ -20,6 +20,7 @@ export const GLYPHS = [
   ..."äöåøæáíóú☂♞☠",
   ..."âêîôûëïùœãõìòÆØÅÄÖÜÉ✂♛✈☄",
   ..."*<>[\\]^_`{|}~ÑÇŒ",
+  ..."þÞðÐ",
 ];
 
 /** The drawing box: 346 × 400 units, y down. The edge ticks mark the x-height line and the baseline. */
