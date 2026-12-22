@@ -27,7 +27,7 @@ export const GLYPHS = [
 export const BOX = { width: 346, height: 400, xHeight: 146, baseline: 258 } as const;
 
 export const LIMITS = {
-  strokes: 12,
+  strokes: 40,
   points: 2000,
   /** How far outside the box a point may sit (a finger runs off the edge). */
   margin: 24,
