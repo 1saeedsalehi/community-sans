@@ -6,7 +6,7 @@ A free typeface, drawn by everyone who joins.
 
 Draw a letter on your phone at [communitysans.com](https://communitysans.com). Each letter is an average of people's drawings. Every new drawing pulls its letter 20% closer, so the font keeps moving and the latest drawings count most.
 
-You can draw 201 glyphs. The first 76 are lowercase letters, digits, marks and capitals. The 125 newer ones include accented letters like é and ö, the Icelandic þ and ð, the 32 Persian letters with the Persian digits and marks, symbols like €, % and *, and a few fun ones like ♡ and 𝄞.
+You can draw 285 glyphs. The first 76 are lowercase letters, digits, marks and capitals. The 209 newer ones include accented letters like é and ö, the Icelandic þ and ð, the 32 Persian letters, alone and joined, with the Persian digits and marks, symbols like €, % and *, and a few fun ones like ♡ and 𝄞.
 
 The font comes out on 1 January 2027 under the SIL Open Font License, as a release of this repo. Watch the repo (Custom, Releases) to get it that day.
 
