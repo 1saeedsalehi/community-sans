@@ -53,7 +53,8 @@ let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 // Digits first, as in images/crowd.png, so the two read side by side.
-const ORDER = [...GLYPHS.filter((g) => /\d/.test(g)), ...GLYPHS.filter((g) => !/\d/.test(g))];
+const drawn = GLYPHS.filter((g) => letters[g]);
+const ORDER = [...drawn.filter((g) => /\d/.test(g)), ...drawn.filter((g) => !/\d/.test(g))];
 
 const cells = ORDER.map((glyph, index) => {
   const drawings = letters[glyph].drawings

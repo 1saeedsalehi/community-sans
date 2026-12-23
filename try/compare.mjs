@@ -16,10 +16,15 @@ const cache = new URL("drawings.json", import.meta.url);
 
 // A cache from before a glyph was added lacks it: fetch everything again.
 let letters = existsSync(cache) ? JSON.parse(readFileSync(cache, "utf8")) : null;
-if (!letters || GLYPHS.some((glyph) => !letters[glyph])) {
+if (!letters || GLYPHS.some((glyph) => !(glyph in letters))) {
   letters = {};
   for (const glyph of GLYPHS) {
     const res = await fetch(`https://communitysans.com/api/font/letter?l=${encodeURIComponent(glyph)}`);
+    // The site may not ask for a glyph yet: it has no drawings to show.
+    if (res.status === 400) {
+      letters[glyph] = null;
+      continue;
+    }
     if (!res.ok) throw new Error(`${glyph}: ${res.status}`);
     const { paths, count, samples } = await res.json();
     letters[glyph] = { live: paths, count, drawings: samples };
@@ -42,7 +47,7 @@ function average(glyph, drawings) {
 
 const tile = (lines) =>
   `<svg viewBox="0 70 346 260"><path d="${toCurve(lines)}"/></svg>`;
-const rows = GLYPHS.map((g) => `<div><b>${g.replace("&", "&amp;").replace('"', "&quot;")}</b>${tile(letters[g].live)}${tile(average(g, letters[g].drawings))}</div>`);
+const rows = GLYPHS.filter((g) => letters[g]).map((g) => `<div><b>${g.replace("&", "&amp;").replace('"', "&quot;")}</b>${tile(letters[g].live)}${tile(average(g, letters[g].drawings))}</div>`);
 writeFileSync(
   new URL("out.html", import.meta.url),
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

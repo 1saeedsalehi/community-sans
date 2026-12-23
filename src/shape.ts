@@ -69,6 +69,20 @@ heights("~", 190, 222);
 heights("=", 180, 220);
 heights("∞", 158, 242);
 heights("𝄞", 86, 304);
+// Persian letters stand alone, as at the end of a word.
+heights("اطظکگ", 96, BASELINE);
+heights("ل", 96, 304);
+heights("تثفذ", 112, BASELINE);
+heights("بپ", 176, 300);
+heights("ر", 180, 300);
+heights("م", 190, 304);
+heights("زن", X_LINE, 300);
+heights("ژ", 112, 300);
+heights("جچحسصعوی", X_LINE, 304);
+heights("خشضغق", 112, 304);
+heights("۱۲۳۴۶۷۸۹؟", DIGIT_TOP, BASELINE);
+heights("۵", X_LINE, BASELINE);
+heights("؛", 160, BASELINE);
 
 /** Marks too small to take a height: they are moved, never scaled. */
 const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {
@@ -79,10 +93,12 @@ const PLACES: Record<string, readonly ["top" | "middle" | "bottom", number]> = {
   "-": ["middle", 206],
   "`": ["top", DIGIT_TOP],
   _: ["middle", 282],
+  "۰": ["middle", 202],
+  "،": ["bottom", BASELINE],
 };
 
 /** Glyphs with a line that may close on itself: a small gap there is closed. An e or a c is never closed. */
-const RINGS = new Set("abdgopq0689BDOPQRà%∞☺☮☃äöåøáó☂♞☠âôãõòØÅÖ✂♛✈☄þÞðÐ");
+const RINGS = new Set("abdgopq0689BDOPQRà%∞☺☮☃äöåøáó☂♞☠âôãõòØÅÖ✂♛✈☄þÞðÐه۵صضطظمفقو");
 
 const bounds = (lines: Line[]) => {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];

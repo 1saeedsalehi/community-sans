@@ -7,8 +7,8 @@
  */
 
 /**
- * The 156 glyphs people draw. The site's tokens name a glyph by its place,
- * so the first 76 keep their order and the 80 newer ones follow the capitals.
+ * The 201 glyphs people draw. The site's tokens name a glyph by its place,
+ * so the first 76 keep their order and the 125 newer ones follow the capitals.
  */
 export const GLYPHS = [
   ..."abcdefghijklmnopqrstuvwxyz",
@@ -21,6 +21,9 @@ export const GLYPHS = [
   ..."âêîôûëïùœãõìòÆØÅÄÖÜÉ✂♛✈☄",
   ..."*<>[\\]^_`{|}~ÑÇŒ",
   ..."þÞðÐ",
+  ..."ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی",
+  ..."۰۱۲۳۴۵۶۷۸۹",
+  ..."،؛؟",
 ];
 
 /** The drawing box: 346 × 400 units, y down. The edge ticks mark the x-height line and the baseline. */
@@ -38,7 +41,7 @@ export const LIMITS = {
 /** One stroke: the points of one finger or pen line, as [x, y, ms since the first point]. */
 export type Stroke = [number, number, number][];
 
-const MARKS = new Set(".,'!?-&():;\"@#");
+const MARKS = new Set(".,'!?-&():;\"@#،؛؟۰");
 
 /** The strokes, rounded to 0.1 unit and 1 ms, or the reason they are refused. */
 export function validateStrokes(input: unknown, letter: string): Stroke[] | string {
